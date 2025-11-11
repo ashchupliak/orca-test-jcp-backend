@@ -18,39 +18,34 @@ esac
 
 # Config (use bash assignments; allow env overrides)
 FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$DEFAULT_PLATFORM}"
-FLEET_VERSION="${FLEET_VERSION:-261.9}"
-LAUNCHER_VERSION="${LAUNCHER_VERSION:-$FLEET_VERSION}"
-LAUNCHER_LOCATION="${LAUNCHER_LOCATION:-/usr/local/bin/fleet-launcher}"
+FLEET_VERSION="${FLEET_VERSION:-261.28}"
 
-# Download launcher with retry logic and IPv4 preference
-LAUNCHER_URL="https://plugins.jetbrains.com/fleet-parts/launcher/${FLEET_DOCKER_PLATFORM}/launcher-${LAUNCHER_VERSION}"
+# Pull Docker image with retry logic
+DOCKER_IMAGE="registry.jetbrains.team/p/fleet/docker/air-workspace-${FLEET_DOCKER_PLATFORM}:${FLEET_VERSION}"
 MAX_ATTEMPTS=5
 DELAY=2
 ATTEMPT=1
+
+echo "Pulling Docker image: $DOCKER_IMAGE" >&2
+
 while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-    echo "Download attempt $ATTEMPT/$MAX_ATTEMPTS: $LAUNCHER_URL" >&2
-    if curl -fLSS --ipv4 --connect-timeout 30 --max-time 300 "$LAUNCHER_URL" -o "${LAUNCHER_LOCATION}" 2>&1; then
-        echo "Download successful" >&2
+    echo "Pull attempt $ATTEMPT/$MAX_ATTEMPTS" >&2
+    if docker pull "$DOCKER_IMAGE" 2>&1; then
+        echo "Docker image pulled successfully" >&2
         break
     fi
     if [ $ATTEMPT -lt $MAX_ATTEMPTS ]; then
-        echo "Download failed, retrying in ${DELAY}s..." >&2
+        echo "Pull failed, retrying in ${DELAY}s..." >&2
         sleep $DELAY
         DELAY=$((DELAY * 2))
     fi
     ATTEMPT=$((ATTEMPT + 1))
 done
 
-if [ ! -f "${LAUNCHER_LOCATION}" ]; then
-    echo "ERROR: Failed to download Fleet launcher after multiple attempts" >&2
+# Verify the image was pulled
+if ! docker image inspect "$DOCKER_IMAGE" >/dev/null 2>&1; then
+    echo "ERROR: Failed to pull Air Workspace Docker image after multiple attempts" >&2
     exit 1
 fi
 
-chmod +x "${LAUNCHER_LOCATION}"
-
-# Ensures SHIP, bundled plugins are downloaded to the image
-# Fleet downloads artifacts BEFORE validating auth, it intentionally triggers an auth error to force artifact downloads.
-# Temporarily disable errexit for this expected failure.
-set +e
-"${LAUNCHER_LOCATION}" --debug launch workspace --workspace-version $FLEET_VERSION -- --auth=dummy-argument-value-to-make-it-crash-but-we-only-care-about-artifacts-being-downloaded
-set -e
+echo "Fleet Docker image ready: $DOCKER_IMAGE" >&2
