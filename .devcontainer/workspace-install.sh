@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Simple and reliable: make Docker socket accessible
+# make Docker socket accessible
 echo "Fixing Docker socket permissions..." >&2
 sudo chmod 666 /var/run/docker.sock
 
@@ -71,3 +71,15 @@ if ! docker image inspect "$DOCKER_IMAGE" >/dev/null 2>&1; then
 fi
 
 echo "Fleet Docker image ready: $DOCKER_IMAGE" >&2
+
+# Extract fleet-launcher from the Docker image
+echo "Extracting fleet-launcher from Docker image..." >&2
+TEMP_CONTAINER=$(docker create "$DOCKER_IMAGE")
+docker cp "$TEMP_CONTAINER:/usr/local/bin/fleet-launcher" /tmp/fleet-launcher
+docker rm "$TEMP_CONTAINER"
+
+# Install the launcher
+sudo mv /tmp/fleet-launcher /usr/local/bin/fleet-launcher
+sudo chmod +x /usr/local/bin/fleet-launcher
+
+echo "Fleet launcher installed at /usr/local/bin/fleet-launcher" >&2
