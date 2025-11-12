@@ -1,33 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Get the GID of the Docker socket
-DOCKER_SOCK_GID=$(stat -c '%g' /var/run/docker.sock 2>/dev/null || echo "0")
-
-echo "Docker socket GID: $DOCKER_SOCK_GID" >&2
-
-# If GID is 0 (root), just make the socket accessible
-if [ "$DOCKER_SOCK_GID" = "0" ]; then
-    echo "Docker socket is owned by root group, adjusting permissions..." >&2
-    sudo chmod 666 /var/run/docker.sock
-else
-    # Create or update docker group with the correct GID
-    if ! getent group docker > /dev/null 2>&1; then
-        sudo groupadd -g "$DOCKER_SOCK_GID" docker
-    else
-        CURRENT_DOCKER_GID=$(getent group docker | cut -d: -f3)
-        if [ "$CURRENT_DOCKER_GID" != "$DOCKER_SOCK_GID" ]; then
-            sudo groupmod -g "$DOCKER_SOCK_GID" docker
-        fi
-    fi
-
-    # Add current user to docker group
-    sudo usermod -aG docker "$(whoami)"
-
-    # Change ownership to ensure socket is accessible
-    sudo chown root:docker /var/run/docker.sock
-    sudo chmod 660 /var/run/docker.sock
-fi
+# Simple and reliable: make Docker socket accessible
+echo "Fixing Docker socket permissions..." >&2
+sudo chmod 666 /var/run/docker.sock
 
 echo "Docker socket permissions fixed" >&2
 
