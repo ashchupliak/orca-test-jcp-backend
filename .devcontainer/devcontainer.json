@@ -18,5 +18,7 @@
     "SPRING_PROFILES_ACTIVE": "dev"
   },
 
-  "forwardPorts": [8080, 5432, 35679, 35697]
+  "forwardPorts": [8080, 5432, 35679, 35697],
+
+  "postCreateCommand": "bash /tmp/workspace-install.sh"
 }

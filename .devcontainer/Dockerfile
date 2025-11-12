@@ -34,4 +34,4 @@ RUN apt-get update -qq \
 
 # Pre-download Fleet launcher and dependencies
 COPY --chmod=0755 ./workspace-install.sh /tmp/workspace-install.sh
-RUN /tmp/workspace-install.sh
+#RUN /tmp/workspace-install.sh
