@@ -25,12 +25,9 @@ DOCKER_REGISTRY="registry.jetbrains.team"
 if [ -n "${JB_SPACE_CLIENT_ID:-}" ] && [ -n "${JB_SPACE_CLIENT_SECRET:-}" ]; then
     echo "Logging in to $DOCKER_REGISTRY..." >&2
     echo "$JB_SPACE_CLIENT_SECRET" | docker login "$DOCKER_REGISTRY" --username "$JB_SPACE_CLIENT_ID" --password-stdin
-elif [ -n "${JETBRAINS_REGISTRY_TOKEN:-}" ]; then
-    echo "Logging in to $DOCKER_REGISTRY with token..." >&2
-    echo "$JETBRAINS_REGISTRY_TOKEN" | docker login "$DOCKER_REGISTRY" --username token --password-stdin
 else
-    echo "WARNING: No JetBrains registry credentials provided. Attempting anonymous pull..." >&2
     echo "Set JB_SPACE_CLIENT_ID and JB_SPACE_CLIENT_SECRET environment variables if pull fails." >&2
+    exit 1
 fi
 
 # Config (use bash assignments; allow env overrides)
