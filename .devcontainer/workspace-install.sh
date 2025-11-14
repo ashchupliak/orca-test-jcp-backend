@@ -7,6 +7,9 @@ sudo chmod 666 /var/run/docker.sock
 
 echo "Docker socket permissions fixed" >&2
 
+echo "installing netstat"
+apt-get update && apt-get install -y net-tools
+
 # Detect platform architecture
 ARCH=$(uname -m)
 case "$ARCH" in
@@ -21,9 +24,6 @@ case "$ARCH" in
     exit 1
     ;;
 esac
-
-JB_SPACE_CLIENT_ID="Paige.Wen"
-JB_SPACE_CLIENT_SECRET="eyJhbGciOiJSUzUxMiJ9.eyJzdWIiOiIzMWFjS24zdlpFV08iLCJhdWQiOiJjaXJjbGV0LXdlYi11aSIsIm9yZ0RvbWFpbiI6ImpldGJyYWlucyIsIm5hbWUiOiJQYWlnZS5XZW4iLCJpc3MiOiJodHRwczovL2pldGJyYWlucy50ZWFtIiwicGVybV90b2tlbiI6IjVPSFpIMVRPWDE1IiwicHJpbmNpcGFsX3R5cGUiOiJVU0VSIiwiaWF0IjoxNzYyODY3Njc2fQ.JsyBBP2KjRwvLKHlj-hUwvGvVWBxW56DTPM6FV-3qC4R40QJc9K1cxyblNuAPtzvsaIQpyD0vFqDktIYPSI2rERQhTsJr4Or_nHbfw8KdssT2BpH1sA7QGqrUlOISnaUUqG_31-JQgU_tH7EMwz_Wgc3TtWUylLVQhAv6al_fDU"
 
 # Docker registry authentication (if credentials are provided)
 DOCKER_REGISTRY="registry.jetbrains.team"
