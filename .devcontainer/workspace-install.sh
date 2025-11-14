@@ -8,7 +8,7 @@ sudo chmod 666 /var/run/docker.sock
 echo "Docker socket permissions fixed" >&2
 
 echo "installing netstat"
-apt-get update && apt-get install -y net-tools
+sudo apt-get update && sudo apt-get install -y net-tools
 
 # Detect platform architecture
 ARCH=$(uname -m)
