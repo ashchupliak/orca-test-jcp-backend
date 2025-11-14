@@ -5,11 +5,6 @@ set -euo pipefail
 echo "Fixing Docker socket permissions..." >&2
 sudo chmod 666 /var/run/docker.sock
 
-echo "Docker socket permissions fixed" >&2
-
-echo "installing netstat"
-sudo apt-get update && sudo apt-get install -y net-tools
-
 # Detect platform architecture
 ARCH=$(uname -m)
 case "$ARCH" in
