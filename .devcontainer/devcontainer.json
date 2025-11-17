@@ -8,10 +8,6 @@
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
 
-  "containerEnv": {
-    "JB_SPACE_CLIENT_ID": "${localEnv:JB_SPACE_CLIENT_ID}",
-    "JB_SPACE_CLIENT_SECRET": "${localEnv:JB_SPACE_CLIENT_SECRET}"
-  },
   "remoteEnv": {
     "GRADLE_USER_HOME": "/workspace/.gradle",
     "DB_HOST": "postgres",
