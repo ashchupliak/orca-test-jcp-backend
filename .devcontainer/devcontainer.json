@@ -5,6 +5,9 @@
   "workspaceFolder": "/workspace",
 
   "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "18"
+    },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
 
