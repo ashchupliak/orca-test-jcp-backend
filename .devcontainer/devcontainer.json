@@ -22,5 +22,5 @@
 
   "forwardPorts": [8080, 5432, 35679, 35697],
 
-  "postCreateCommand": "bash /tmp/workspace-install.sh"
+  "postStartCommand": "bash /tmp/workspace-install.sh ${localEnv:JB_SPACE_CLIENT_ID} ${localEnv:JB_SPACE_CLIENT_SECRET}"
 }

@@ -2,8 +2,8 @@
 set -euo pipefail
 
 # Use safe expansion to avoid "unbound variable" error when vars are unset
-SPACE_ID="${JB_SPACE_CLIENT_ID:-}"
-SPACE_SECRET="${JB_SPACE_CLIENT_SECRET:-}"
+JB_SPACE_CLIENT_ID=$1
+JB_SPACE_CLIENT_SECRET=$2
 
 echo "hello - ${JB_SPACE_CLIENT_ID:-}"
 
