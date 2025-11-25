@@ -21,5 +21,7 @@
     "SPRING_PROFILES_ACTIVE": "dev"
   },
 
-  "forwardPorts": [8080, 5432, 35679, 35697]
+  "forwardPorts": [8000, 8001, 8080, 5432, 35679, 35697],
+
+  "postStartCommand": "bash /workspace/start-ai-services.sh"
 }
