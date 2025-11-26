@@ -11,6 +11,7 @@ services:
 
     volumes:
       - ..:/workspace:cached
+      - /var/run/docker.sock:/var/run/docker.sock # enable dind to pull workspace images
 
     command: sleep infinity
 

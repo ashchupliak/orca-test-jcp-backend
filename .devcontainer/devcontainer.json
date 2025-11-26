@@ -18,10 +18,13 @@
     "DB_NAME": "appdb",
     "DB_USER": "appuser",
     "DB_PASSWORD": "apppass",
-    "SPRING_PROFILES_ACTIVE": "dev"
+    "SPRING_PROFILES_ACTIVE": "dev",
+    "JB_SPACE_CLIENT_ID": "${localEnv:JB_SPACE_CLIENT_ID}",
+    "JB_SPACE_CLIENT_SECRET": "${localEnv:JB_SPACE_CLIENT_SECRET}"
   },
 
   "forwardPorts": [8000, 8001, 8080, 5432, 35679, 35697],
 
+  "postCreateCommand": "bash /tmp/workspace-install.sh",
   "postStartCommand": "bash /workspace/start-ai-services.sh"
 }
