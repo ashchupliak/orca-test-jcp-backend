@@ -32,6 +32,9 @@ RUN apt-get update -qq \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
+RUN sudo apt-get update \
+    && sudo apt-get install -y net-tools
+
 # Pre-download Fleet launcher and dependencies
 COPY --chmod=0755 ./workspace-install.sh /tmp/workspace-install.sh
 #RUN /tmp/workspace-install.sh
