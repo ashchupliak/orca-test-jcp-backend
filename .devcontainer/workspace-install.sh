@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Use safe expansion to avoid "unbound variable" error when vars are unset
-JB_SPACE_CLIENT_ID=$1
-JB_SPACE_CLIENT_SECRET=$2
-
-echo "hello - ${JB_SPACE_CLIENT_ID:-}"
-
 # make Docker socket accessible
 echo "Fixing Docker socket permissions..." >&2
 sudo chmod 666 /var/run/docker.sock
