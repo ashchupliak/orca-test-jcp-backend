@@ -5,6 +5,9 @@
   "workspaceFolder": "/workspace",
 
   "features": {
+    "ghcr.io/devcontainers/features/node:1": {
+      "version": "18"
+    },
     "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
   },
 
@@ -20,7 +23,7 @@
     "JB_SPACE_CLIENT_SECRET": "${localEnv:JB_SPACE_CLIENT_SECRET}"
   },
 
-  "forwardPorts": [8080, 5432, 35679, 35697],
+  "forwardPorts": [8000, 8001, 8080, 5432, 35679, 35697],
 
-  "postStartCommand": "bash /tmp/workspace-install.sh"
+  "postStartCommand": "bash /workspace/start-ai-services.sh"
 }
