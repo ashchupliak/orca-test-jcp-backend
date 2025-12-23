@@ -8,17 +8,27 @@ echo "Container: ${CONTAINER_NAME:-jcp-backend}"
 echo "Starting at: $(date)"
 
 WORKSPACE_DIR="/workspace"
+VENV_DIR="/tmp/ai-services-venv"
+
+# Create shared virtual environment for AI services
+if [ ! -d "$VENV_DIR" ]; then
+    echo "Creating Python virtual environment..."
+    python3 -m venv "$VENV_DIR"
+fi
+
+# Activate virtual environment
+source "$VENV_DIR/bin/activate"
 
 # Install chat service dependencies
 if [ ! -d "$WORKSPACE_DIR/ai-services/chat-service" ]; then
     echo "ERROR: Chat service not found at $WORKSPACE_DIR/ai-services/chat-service"
 else
     echo "Installing chat service dependencies..."
-    cd $WORKSPACE_DIR/ai-services/chat-service
-    pip3 install --quiet --no-cache-dir -r requirements.txt || echo "Dependencies already installed"
+    cd "$WORKSPACE_DIR/ai-services/chat-service"
+    pip install --quiet --no-cache-dir -r requirements.txt || echo "Dependencies already installed"
 
     echo "Starting chat service on port 8000..."
-    nohup python3 app.py > /tmp/chat-service.log 2>&1 &
+    nohup "$VENV_DIR/bin/python" app.py > /tmp/chat-service.log 2>&1 &
     CHAT_PID=$!
     echo "Chat service started with PID: $CHAT_PID"
 
@@ -35,11 +45,11 @@ if [ ! -d "$WORKSPACE_DIR/ai-services/agent-service" ]; then
     echo "ERROR: Agent service not found at $WORKSPACE_DIR/ai-services/agent-service"
 else
     echo "Installing agent service dependencies..."
-    cd $WORKSPACE_DIR/ai-services/agent-service
-    pip3 install --quiet --no-cache-dir -r requirements.txt || echo "Dependencies already installed"
+    cd "$WORKSPACE_DIR/ai-services/agent-service"
+    pip install --quiet --no-cache-dir -r requirements.txt || echo "Dependencies already installed"
 
     echo "Starting agent service on port 8001..."
-    nohup python3 app.py > /tmp/agent-service.log 2>&1 &
+    nohup "$VENV_DIR/bin/python" app.py > /tmp/agent-service.log 2>&1 &
     AGENT_PID=$!
     echo "Agent service started with PID: $AGENT_PID"
 
