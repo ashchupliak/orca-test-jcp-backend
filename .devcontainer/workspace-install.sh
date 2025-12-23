@@ -32,7 +32,7 @@ fi
 
 # Config (use bash assignments; allow env overrides)
 FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$DEFAULT_PLATFORM}"
-FLEET_VERSION="${FLEET_VERSION:-261.28}"
+FLEET_VERSION="${FLEET_VERSION:-261.153}"
 
 # Pull Docker image with retry logic
 DOCKER_IMAGE="registry.jetbrains.team/p/fleet/docker/air-workspace-${FLEET_DOCKER_PLATFORM}:${FLEET_VERSION}"
