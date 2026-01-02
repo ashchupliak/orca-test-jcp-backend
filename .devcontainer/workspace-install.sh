@@ -21,7 +21,10 @@ case "$ARCH" in
 esac
 
 # Docker registry authentication (if credentials are provided)
+FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$DEFAULT_PLATFORM}"
 DOCKER_REGISTRY="registry.jetbrains.team"
+REPOSITORY="p/fleet/docker/air-workspace-$FLEET_DOCKER_PLATFORM"
+
 if [ -n "${JB_SPACE_CLIENT_ID:-}" ] && [ -n "${JB_SPACE_CLIENT_SECRET:-}" ]; then
     echo "Logging in to $DOCKER_REGISTRY..." >&2
     echo "$JB_SPACE_CLIENT_SECRET" | docker login "$DOCKER_REGISTRY" --username "$JB_SPACE_CLIENT_ID" --password-stdin
@@ -30,9 +33,15 @@ else
     exit 1
 fi
 
-# Config (use bash assignments; allow env overrides)
-FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$DEFAULT_PLATFORM}"
-FLEET_VERSION="${FLEET_VERSION:-261.63.37}"
+# 2. Fetch the list of tags
+TAGS=$(curl -s -H "Authorization: Bearer $JB_SPACE_CLIENT_SECRET" \
+  "https://$DOCKER_REGISTRY/v2/$REPOSITORY/tags/list" | jq -r '.tags[]')
+
+# 3. Find the newest tag
+# This sorts by version number (assuming SemVer-like formatting)
+LATEST_TAG=$(echo "$TAGS" | sort -V | tail -n 1)
+
+FLEET_VERSION="${FLEET_VERSION:-$LATEST_TAG}"
 
 # Pull Docker image with retry logic
 DOCKER_IMAGE="registry.jetbrains.team/p/fleet/docker/air-workspace-${FLEET_DOCKER_PLATFORM}:${FLEET_VERSION}"
