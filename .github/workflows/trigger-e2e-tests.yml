@@ -1,6 +1,9 @@
 name: Trigger E2E Tests
 
 on:
+  push:
+    branches:
+      - paigew/air-verison
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
@@ -20,18 +23,18 @@ jobs:
           script: |
             const prNumber = context.payload.pull_request.number;
             const prUrl = context.payload.pull_request.html_url;
-
+            const repoUrl = context.payload.repository.html_url;
+            const repoRef = context.payload.pull_request.head.ref;
+            
             // Trigger the E2E tests
-            await github.rest.repos.createDispatchEvent({
+            await github.rest.actions.createWorkflowDispatch({
               owner: 'JetBrains',
               repo: 'jcp-orca-facade',
-              event_type: 'e2e',
-              client_payload: {
-                triggered_by: 'orca-test-jcp-backend',
-                pr_number: prNumber,
-                pr_url: prUrl,
-                ref: context.payload.pull_request.head.ref,
-                sha: context.payload.pull_request.head.sha
+              workflow_id: 'e2e-tests.yml', // The filename of your workflow
+              ref: 'paigew/test-repo-trigger',       // The branch you want to run on
+              inputs: {
+                repo_url: repoUrl,
+                repo_ref: repoRef
               }
             });
 
