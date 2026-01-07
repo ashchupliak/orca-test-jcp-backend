@@ -9,14 +9,23 @@ on:
 jobs:
   fetch-workspace-version:
     uses: JetBrains/orca-workflows/.github/workflows/update-workspace-version.yml@paigew/air-version
+    secrets:
+      JB_SPACE_CLIENT_ID: ${{ secrets.JB_SPACE_CLIENT_ID }}
+      JB_SPACE_CLIENT_SECRET: ${{ secrets.JB_SPACE_CLIENT_SECRET }}
 
   update-workspace-version:
     needs: fetch-workspace-version
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Update Air Workspace Version
+        run: |
           FLEET_VERSION=${{ needs.fetch-workspace-version.outputs.version }}
           echo "{\"version\": \"$FLEET_VERSION\", \"updated_at\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > air-workspace.json
+
+      # add trigger tests
 
       - name: Commit and Push Changes
         uses: stefanzweifel/git-auto-commit-action@v7
