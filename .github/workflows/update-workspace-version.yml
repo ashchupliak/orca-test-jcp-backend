@@ -30,5 +30,5 @@ jobs:
       - name: Commit and Push Changes
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
-          commit_message: "chore: update to newest Air workspace versions"
-          file_pattern: '*.json'
+          commit_message: "[ci] update to newest Air workspace versions"
+          file_pattern: '.devconatiner/air-workspace.json'

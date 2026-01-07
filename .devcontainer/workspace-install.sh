@@ -3,6 +3,7 @@ set -euo pipefail
 
 # --- Configuration ---
 DOCKER_REGISTRY="registry.jetbrains.team"
+WORKSPACE_JSON="$(dirname "$0")/air-workspace.json"
 
 # --- Functions ---
 detect_platform() {
@@ -23,9 +24,19 @@ docker_login() {
   fi
 }
 
-get_latest_tag() {
-  curl -s -H "Authorization: Bearer $JB_SPACE_CLIENT_SECRET" \
-    "https://$DOCKER_REGISTRY/v2/$1/tags/list" | jq -r '.tags[]' | sort -V | tail -n 1
+get_version_from_json() {
+  if [ ! -f "$WORKSPACE_JSON" ]; then
+    echo "ERROR: $WORKSPACE_JSON not found" >&2
+    exit 1
+  fi
+  
+  local version=$(jq -r '.version' "$WORKSPACE_JSON")
+  if [ -z "$version" ] || [ "$version" = "null" ]; then
+    echo "ERROR: Failed to read version from $WORKSPACE_JSON" >&2
+    exit 1
+  fi
+  
+  echo "$version"
 }
 
 pull_with_retry() {
@@ -61,8 +72,10 @@ docker_login
 # Determine Platform and Image details
 FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$(detect_platform)}"
 REPOSITORY="p/fleet/docker/air-workspace-$FLEET_DOCKER_PLATFORM"
-FLEET_VERSION="${FLEET_VERSION:-$(get_latest_tag "$REPOSITORY")}"
+FLEET_VERSION="${FLEET_VERSION:-$(get_version_from_json)}"
 DOCKER_IMAGE="$DOCKER_REGISTRY/$REPOSITORY:$FLEET_VERSION"
+
+echo "Using Air Workspace version: $FLEET_VERSION" >&2
 
 # Pull and Verify
 if ! pull_with_retry "$DOCKER_IMAGE"; then
