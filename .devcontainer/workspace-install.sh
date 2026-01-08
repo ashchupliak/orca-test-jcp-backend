@@ -3,7 +3,7 @@ set -euo pipefail
 
 # --- Configuration ---
 DOCKER_REGISTRY="registry.jetbrains.team"
-WORKSPACE_JSON="$(dirname "$0")/air-workspace.json"
+WORKSPACE_JSON="/workspace/air-workspace.json"
 
 # --- Functions ---
 detect_platform() {
