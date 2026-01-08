@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - paigew/air-version
+  workflow_dispatch:
   schedule:
     - cron: '0 3 * * *'  # Run daily at midnight
 
@@ -19,6 +20,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          gh api /repos/jetbrains/orca-workflows/contents/ \
+            --field ref=paigew/air-version
+          
           gh api /repos/jetbrains/orca-workflows/contents/air-workspace/air-workspace.json \
             --field ref=paigew/air-version \
             -H "Accept: application/vnd.github.raw" > air-workspace.json
