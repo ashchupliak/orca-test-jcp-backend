@@ -5,33 +5,31 @@ on:
       - paigew/air-version
   workflow_dispatch:
   schedule:
-    - cron: '0 3 * * *'  # Run daily at midnight
+    - cron: '0 0 * * *'  # Run daily at midnight
 
 jobs:
   fetch-workspace-version:
+    uses: JetBrains/orca-workflows/.github/workflows/update-workspace-version.yml@paigew/air-version
+
+  update-workspace-version:
+    needs: fetch-workspace-version
     runs-on: ubuntu-latest
     permissions:
-      contents: write  # Crucial: allows the bot to commit
+      contents: write
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Fetch from Central Repo
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Update Air Workspace Version
         run: |
-          gh api /repos/jetbrains/orca-workflows/contents/ \
-            --field ref=paigew/air-version
-          
-          gh api /repos/jetbrains/orca-workflows/contents/air-workspace/air-workspace.json \
-            --field ref=paigew/air-version \
-            -H "Accept: application/vnd.github.raw" > air-workspace.json
+          FLEET_VERSION=${{ needs.fetch-workspace-version.outputs.version }}
+          echo "{\"version\": \"$FLEET_VERSION\", \"updated_at\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > air-workspace.json
             
           NEW_VER=$(cat air-workspace.json)
           echo "Found version: $NEW_VER"
 
-#      - name: Commit and Push Changes
-#        uses: stefanzweifel/git-auto-commit-action@v7
-#        with:
-#          commit_message: "[ci] update to newest Air workspace versions"
-#          file_pattern: '.devconatiner/air-workspace.json'
+      - name: Commit and Push Changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "[ci] update to newest Air workspace versions"
+          file_pattern: 'air-workspace.json'

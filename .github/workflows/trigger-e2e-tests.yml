@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - paigew/air-verison
+  workflow_call:
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
@@ -30,8 +31,8 @@ jobs:
             await github.rest.actions.createWorkflowDispatch({
               owner: 'JetBrains',
               repo: 'jcp-orca-facade',
-              workflow_id: 'e2e-tests.yml', // The filename of your workflow
-              ref: 'paigew/test-repo-trigger',       // The branch you want to run on
+              workflow_id: 'e2e-tests.yml',
+              ref: 'paigew/test-repo-trigger',
               inputs: {
                 repo_url: repoUrl,
                 repo_ref: repoRef
