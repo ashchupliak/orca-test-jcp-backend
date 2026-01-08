@@ -21,9 +21,9 @@ jobs:
         run: |
           gh api /repos/jetbrains/orca-workflows/contents/air-workspace/air-workspace.json \
             --field ref=paigew/air-version \
-            -H "Accept: application/vnd.github.raw" > .devconatiner/air-workspace.json
+            -H "Accept: application/vnd.github.raw" > air-workspace.json
             
-          NEW_VER=$(cat .devconatiner/air-workspace.json)
+          NEW_VER=$(cat air-workspace.json)
           echo "Found version: $NEW_VER"
 
 #      - name: Commit and Push Changes
