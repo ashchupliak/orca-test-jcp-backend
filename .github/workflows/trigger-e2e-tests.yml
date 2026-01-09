@@ -30,7 +30,15 @@ jobs:
           github-token: ${{ secrets.E2E_TRIGGER_TOKEN }}
           script: |
             const repoUrl = context.payload.repository.html_url;
-            const repoRef = context.payload.pull_request.head.ref;
+            
+            // Get the branch name based on the event type
+            let repoRef;
+            if (context.eventName === 'pull_request') {
+              repoRef = context.payload.pull_request.head.ref;
+            } else {
+              repoRef = context.ref.replace('refs/heads/', '');
+            }
+            
             const airWorkspaceVersion = process.env.AIR_WORKSPACE_VERSION;
             
             // Trigger the E2E tests
