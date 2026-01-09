@@ -73,7 +73,7 @@ jobs:
                 owner: 'JetBrains',
                 repo: 'jcp-orca-facade',
                 workflow_id: 'e2e-tests.yml',
-                event: 'repository_dispatch',
+                event: 'workflow_dispatch',
                 per_page: 10
               });
 

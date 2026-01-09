@@ -14,16 +14,6 @@ detect_platform() {
   esac
 }
 
-docker_login() {
-  if [ -n "${JB_SPACE_CLIENT_ID:-}" ] && [ -n "${JB_SPACE_CLIENT_SECRET:-}" ]; then
-    echo "Logging in to $DOCKER_REGISTRY..." >&2
-    echo "$JB_SPACE_CLIENT_SECRET" | docker login "$DOCKER_REGISTRY" --username "$JB_SPACE_CLIENT_ID" --password-stdin
-  else
-    echo "Set JB_SPACE_CLIENT_ID and JB_SPACE_CLIENT_SECRET environment variables if pull fails." >&2
-    exit 1
-  fi
-}
-
 get_version_from_json() {
   if [ ! -f "$WORKSPACE_JSON" ]; then
     echo "ERROR: $WORKSPACE_JSON not found" >&2
