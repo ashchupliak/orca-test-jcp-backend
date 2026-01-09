@@ -11,8 +11,15 @@ jobs:
   fetch-workspace-version:
     uses: JetBrains/orca-workflows/.github/workflows/update-workspace-version.yml@paigew/air-version
 
-  update-workspace-version:
+  trigger-e2e-tests:
     needs: fetch-workspace-version
+    uses: ./.github/workflows/trigger-e2e-tests.yml
+    with:
+      air-workspace-version: ${{ needs.fetch-workspace-version.outputs.version }}
+    secrets: inherit
+
+  commit-and-push:
+    needs: trigger-e2e-tests
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -20,11 +27,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Update Air Workspace Version
+      - name: Write new Air Workspace version as json file
         run: |
           FLEET_VERSION=${{ needs.fetch-workspace-version.outputs.version }}
           echo "{\"version\": \"$FLEET_VERSION\", \"updated_at\": \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\"}" > air-workspace.json
-            
+
           NEW_VER=$(cat air-workspace.json)
           echo "Found version: $NEW_VER"
 

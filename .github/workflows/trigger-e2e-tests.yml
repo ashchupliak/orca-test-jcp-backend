@@ -5,6 +5,11 @@ on:
     branches:
       - paigew/air-verison
   workflow_call:
+    inputs:
+      air-workspace-version:
+        description: 'Air workspace version'
+        required: false
+        type: string
   pull_request:
     types: [opened, synchronize, reopened]
     branches:
@@ -35,7 +40,8 @@ jobs:
               ref: 'paigew/test-repo-trigger',
               inputs: {
                 repo_url: repoUrl,
-                repo_ref: repoRef
+                repo_ref: repoRef,
+                air_workspace_version: ${{ inputs.air-workspace-version }}
               }
             });
 
