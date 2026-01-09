@@ -29,8 +29,6 @@ jobs:
         with:
           github-token: ${{ secrets.E2E_TRIGGER_TOKEN }}
           script: |
-            const prNumber = context.payload.pull_request.number;
-            const prUrl = context.payload.pull_request.html_url;
             const repoUrl = context.payload.repository.html_url;
             const repoRef = context.payload.pull_request.head.ref;
             const airWorkspaceVersion = process.env.AIR_WORKSPACE_VERSION;
@@ -48,7 +46,7 @@ jobs:
               }
             });
 
-            core.notice(`✅ Triggered E2E tests in jcp-orca-facade for PR #${prNumber}`);
+            core.notice(`✅ Triggered E2E tests in jcp-orca-facade for #${repoRef}`);
             core.notice(`📝 Waiting for test results...`);
 
             // Wait a bit for the workflow to start
