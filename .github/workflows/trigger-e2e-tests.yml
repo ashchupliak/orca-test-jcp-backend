@@ -1,9 +1,6 @@
 name: Trigger E2E Tests
 
 on:
-  push:
-    branches:
-      - paigew/air-verison
   workflow_call:
     inputs:
       air-workspace-version:
