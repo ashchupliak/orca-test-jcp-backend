@@ -9,7 +9,36 @@ on:
 
 jobs:
   fetch-workspace-version:
-    uses: JetBrains/orca-workflows/.github/workflows/update-workspace-version.yml@paigew/air-version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.read-version.outputs.version }}
+    steps:
+      - name: Generate Token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          repositories: |
+            orca-workflows
+
+      - name: Download Artifact from Repo A
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ steps.app-token.outputs.token }}
+          repo: JetBrains/orca-workflows
+          workflow: update-workspace-version.yml
+          name: air-workspace-version
+          check_artifacts: true
+
+      - name: Read and Use Version
+        id: read-version
+        run: |
+          FLEET_VER=$(jq -r '.fleet_version' air-workspace-version.json)
+          UPDATED=$(jq -r '.updated_time' air-workspace-version.json)
+            
+          echo "Found Version: $FLEET_VER (Updated at: $UPDATED)"
+          echo "version=$FLEET_VER" >> $GITHUB_OUTPUT
 
   trigger-e2e-tests:
     needs: fetch-workspace-version
