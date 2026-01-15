@@ -1,11 +1,8 @@
 name: update-workspace-version.yml
 on:
-  push:
-    branches:
-      - paigew/air-version
   workflow_dispatch:
   schedule:
-    - cron: '0 0 * * *'  # Run daily at midnight
+    - cron: '0 3 * * *'  # Run daily
 
 jobs:
   fetch-workspace-version:
