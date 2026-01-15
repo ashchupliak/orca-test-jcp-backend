@@ -1,77 +1,81 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# make Docker socket accessible
+# --- Configuration ---
+DOCKER_REGISTRY="registry.jetbrains.team"
+WORKSPACE_JSON="/workspace/air-workspace.json"
+
+# --- Functions ---
+detect_platform() {
+  case "$(uname -m)" in
+    x86_64|amd64)   echo "linux_x64" ;;
+    aarch64|arm64)  echo "linux_aarch64" ;;
+    *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+  esac
+}
+
+get_version_from_json() {
+  if [ ! -f "$WORKSPACE_JSON" ]; then
+    echo "ERROR: $WORKSPACE_JSON not found" >&2
+    exit 1
+  fi
+  
+  local version=$(jq -r '.version' "$WORKSPACE_JSON")
+  if [ -z "$version" ] || [ "$version" = "null" ]; then
+    echo "ERROR: Failed to read version from $WORKSPACE_JSON" >&2
+    exit 1
+  fi
+  
+  echo "$version"
+}
+
+pull_with_retry() {
+  local delay=2
+  for attempt in {1..5}; do
+    echo "Pull attempt $attempt/5: $1" >&2
+    if docker pull "$1" 2>&1; then
+      echo "Docker image pulled successfully" >&2
+      return 0
+    fi
+    [ $attempt -lt 5 ] && echo "Pull failed, retrying in ${delay}s..." >&2 && sleep $delay
+    delay=$((delay * 2))
+  done
+  return 1
+}
+
+install_fleet_launcher() {
+  echo "Extracting fleet-launcher from Docker image..." >&2
+  local container_id=$(docker create "$1")
+  docker cp "$container_id:/usr/local/bin/fleet-launcher" /tmp/fleet-launcher
+  docker rm "$container_id"
+  sudo mv /tmp/fleet-launcher /usr/local/bin/fleet-launcher
+  sudo chmod +x /usr/local/bin/fleet-launcher
+}
+
+# --- Main Logic ---
+
 echo "Fixing Docker socket permissions..." >&2
 sudo chmod 666 /var/run/docker.sock
 
-# Detect platform architecture
-ARCH=$(uname -m)
-case "$ARCH" in
-  x86_64|amd64)
-    DEFAULT_PLATFORM="linux_x64"
-    ;;
-  aarch64|arm64)
-    DEFAULT_PLATFORM="linux_aarch64"
-    ;;
-  *)
-    echo "Unsupported architecture: $ARCH" >&2
-    exit 1
-    ;;
-esac
+# Determine Platform and Image details
+FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$(detect_platform)}"
+REPOSITORY="p/fleet/docker-public/air-workspace-$FLEET_DOCKER_PLATFORM"
+FLEET_VERSION="${FLEET_VERSION:-$(get_version_from_json)}"
+DOCKER_IMAGE="$DOCKER_REGISTRY/$REPOSITORY:$FLEET_VERSION"
 
-# Docker registry authentication (if credentials are provided)
-DOCKER_REGISTRY="registry.jetbrains.team"
-if [ -n "${JB_SPACE_CLIENT_ID:-}" ] && [ -n "${JB_SPACE_CLIENT_SECRET:-}" ]; then
-    echo "Logging in to $DOCKER_REGISTRY..." >&2
-    echo "$JB_SPACE_CLIENT_SECRET" | docker login "$DOCKER_REGISTRY" --username "$JB_SPACE_CLIENT_ID" --password-stdin
-else
-    echo "Set JB_SPACE_CLIENT_ID and JB_SPACE_CLIENT_SECRET environment variables if pull fails." >&2
-    exit 1
+echo "Using Air Workspace version: $FLEET_VERSION" >&2
+
+# Pull and Verify
+if ! pull_with_retry "$DOCKER_IMAGE"; then
+  echo "ERROR: Failed to pull Air Workspace Docker image after multiple attempts" >&2
+  exit 1
 fi
 
-# Config (use bash assignments; allow env overrides)
-FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$DEFAULT_PLATFORM}"
-FLEET_VERSION="${FLEET_VERSION:-261.63.37}"
-
-# Pull Docker image with retry logic
-DOCKER_IMAGE="registry.jetbrains.team/p/fleet/docker/air-workspace-${FLEET_DOCKER_PLATFORM}:${FLEET_VERSION}"
-MAX_ATTEMPTS=5
-DELAY=2
-ATTEMPT=1
-
-echo "Pulling Docker image: $DOCKER_IMAGE" >&2
-
-while [ $ATTEMPT -le $MAX_ATTEMPTS ]; do
-    echo "Pull attempt $ATTEMPT/$MAX_ATTEMPTS" >&2
-    if docker pull "$DOCKER_IMAGE" 2>&1; then
-        echo "Docker image pulled successfully" >&2
-        break
-    fi
-    if [ $ATTEMPT -lt $MAX_ATTEMPTS ]; then
-        echo "Pull failed, retrying in ${DELAY}s..." >&2
-        sleep $DELAY
-        DELAY=$((DELAY * 2))
-    fi
-    ATTEMPT=$((ATTEMPT + 1))
-done
-
-# Verify the image was pulled
 if ! docker image inspect "$DOCKER_IMAGE" >/dev/null 2>&1; then
-    echo "ERROR: Failed to pull Air Workspace Docker image after multiple attempts" >&2
-    exit 1
+  echo "ERROR: Image inspection failed" >&2
+  exit 1
 fi
 
-echo "Fleet Docker image ready: $DOCKER_IMAGE" >&2
-
-# Extract fleet-launcher from the Docker image
-echo "Extracting fleet-launcher from Docker image..." >&2
-TEMP_CONTAINER=$(docker create "$DOCKER_IMAGE")
-docker cp "$TEMP_CONTAINER:/usr/local/bin/fleet-launcher" /tmp/fleet-launcher
-docker rm "$TEMP_CONTAINER"
-
-# Install the launcher
-sudo mv /tmp/fleet-launcher /usr/local/bin/fleet-launcher
-sudo chmod +x /usr/local/bin/fleet-launcher
-
+# Finalize Installation
+install_fleet_launcher "$DOCKER_IMAGE"
 echo "Fleet launcher installed at /usr/local/bin/fleet-launcher" >&2
