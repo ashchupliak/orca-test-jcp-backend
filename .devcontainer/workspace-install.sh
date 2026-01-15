@@ -57,8 +57,6 @@ install_fleet_launcher() {
 echo "Fixing Docker socket permissions..." >&2
 sudo chmod 666 /var/run/docker.sock
 
-#docker_login
-
 # Determine Platform and Image details
 FLEET_DOCKER_PLATFORM="${FLEET_DOCKER_PLATFORM:-$(detect_platform)}"
 REPOSITORY="p/fleet/docker-public/air-workspace-$FLEET_DOCKER_PLATFORM"
